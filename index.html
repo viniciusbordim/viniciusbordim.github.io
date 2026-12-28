@@ -7,7 +7,10 @@
 
     <title>Gestão Pessoal</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
+
         * {
             margin: 0;
             padding: 0;
@@ -36,6 +39,127 @@
             max-width: 850px;
             margin: 35px auto;
             padding: 20px;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .login-box {
+            max-width: 360px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            margin-bottom: 25px;
+            font-size: 21px;
+            color: #142b45;
+        }
+
+        .login-icone {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #2563eb;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #142b45;
+            color: white;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .botao-principal {
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .botao-voltar {
+            background: #64748b;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .link {
+            display: block;
+            margin-top: 18px;
+            color: #2563eb;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .mensagem {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .erro {
+            color: #dc2626;
+        }
+
+        .sucesso {
+            color: #15803d;
+        }
+
+        .barra-usuario {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .usuario {
+            font-size: 14px;
+            color: #475569;
+            overflow-wrap: anywhere;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .sair {
+            background: #dc2626;
         }
 
         .menu {
@@ -94,9 +218,17 @@
             border-top: 5px solid #db2777;
         }
 
+        .usuarios {
+            border-top: 5px solid #475569;
+        }
+
+        .configuracoes {
+            border-top: 5px solid #64748b;
+        }
+
         .relogio {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             font-size: 16px;
             color: #475569;
         }
@@ -118,82 +250,771 @@
             .menu {
                 grid-template-columns: 1fr;
             }
+
+            .login-box {
+                margin: 30px 15px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
         }
+
     </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>GESTÃO PESSOAL</h1>
-    </header>
+<header>
+    <h1>GESTÃO PESSOAL</h1>
+</header>
 
-    <main class="container">
+<!-- TELA DE LOGIN -->
 
-        <div class="relogio" id="relogio"></div>
+<section id="telaLogin" class="login-box">
 
-        <div class="menu">
+    <div class="login-icone">🔐</div>
 
-            <a href="trabalho.html" class="card trabalho">
-                <div class="icone">💼</div>
-                <h2>TRABALHO</h2>
-            </a>
+    <h2>Acesso ao sistema</h2>
 
-            <a href="financeiro.html" class="card financeiro">
-                <div class="icone">💰</div>
-                <h2>FINANCEIRO</h2>
-            </a>
+    <form id="formLogin">
 
-            <a href="educacional.html" class="card educacional">
-                <div class="icone">🎓</div>
-                <h2>EDUCACIONAL</h2>
-            </a>
+        <input
+            type="email"
+            id="email"
+            placeholder="E-mail"
+            autocomplete="username"
+            required
+        >
 
-            <a href="pessoal.html" class="card pessoal">
-                <div class="icone">👤</div>
-                <h2>PESSOAL</h2>
-            </a>
+        <input
+            type="password"
+            id="senha"
+            placeholder="Senha"
+            autocomplete="current-password"
+            required
+        >
 
-            <a href="documentos.html" class="card documentos">
-                <div class="icone">📁</div>
-                <h2>DOCUMENTOS</h2>
-            </a>
+        <button
+            type="submit"
+            class="botao-principal"
+        >
+            ENTRAR
+        </button>
 
-            <a href="serasa.html" class="card serasa">
-                <div class="icone">📊</div>
-                <h2>SERASA</h2>
-            </a>
+    </form>
+
+    <a href="#" class="link"
+       onclick="abrirRecuperacao(); return false;">
+        Esqueci minha senha
+    </a>
+
+    <div id="mensagemLogin"
+         class="mensagem"
+         role="status"></div>
+
+</section>
+
+<!-- RECUPERAÇÃO DE SENHA -->
+
+<section id="telaRecuperacao"
+         class="login-box oculto">
+
+    <div class="login-icone">🔑</div>
+
+    <h2>Recuperar senha</h2>
+
+    <form id="formRecuperacao">
+
+        <input
+            type="email"
+            id="emailRecuperacao"
+            placeholder="Digite seu e-mail"
+            required
+        >
+
+        <button
+            type="submit"
+            class="botao-principal"
+        >
+            ENVIAR LINK DE RECUPERAÇÃO
+        </button>
+
+    </form>
+
+    <button
+        class="botao-voltar"
+        onclick="mostrarLogin()"
+    >
+        VOLTAR
+    </button>
+
+    <div id="mensagemRecuperacao"
+         class="mensagem"
+         role="status"></div>
+
+</section>
+
+<!-- ALTERAÇÃO DE SENHA -->
+
+<section id="telaAlteracao"
+         class="login-box oculto">
+
+    <div class="login-icone">🔒</div>
+
+    <h2>Alterar senha</h2>
+
+    <form id="formAlteracao">
+
+        <input
+            type="password"
+            id="senhaAtual"
+            placeholder="Senha atual"
+            autocomplete="current-password"
+        >
+
+        <input
+            type="password"
+            id="novaSenha"
+            placeholder="Nova senha"
+            autocomplete="new-password"
+            minlength="12"
+            required
+        >
+
+        <input
+            type="password"
+            id="confirmarSenha"
+            placeholder="Confirme a nova senha"
+            autocomplete="new-password"
+            minlength="12"
+            required
+        >
+
+        <button
+            type="submit"
+            class="botao-principal"
+        >
+            SALVAR NOVA SENHA
+        </button>
+
+    </form>
+
+    <button
+        class="botao-voltar"
+        onclick="cancelarAlteracao()"
+    >
+        VOLTAR
+    </button>
+
+    <div id="mensagemAlteracao"
+         class="mensagem"
+         role="status"></div>
+
+</section>
+
+<!-- PAINEL PRINCIPAL -->
+
+<main id="painel" class="container oculto">
+
+    <div class="barra-usuario">
+
+        <div class="usuario">
+
+            <strong id="nomeUsuario"></strong>
+
+            <div id="tipoUsuario"></div>
 
         </div>
 
-    </main>
+        <div class="acoes">
 
-    <footer>
-        Vinicius Bordim
-    </footer>
+            <button onclick="abrirAlteracao()">
+                🔑 Alterar senha
+            </button>
 
-    <script>
-        function atualizarRelogio() {
+            <button class="sair"
+                    onclick="sair()">
+                Sair
+            </button>
 
-            const agora = new Date();
+        </div>
 
-            const data = agora.toLocaleDateString("pt-BR", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            });
+    </div>
 
-            const hora = agora.toLocaleTimeString("pt-BR");
+    <div class="relogio" id="relogio"></div>
 
-            document.getElementById("relogio").textContent =
-                data + " | " + hora;
+    <div class="menu">
+
+        <a href="trabalho.html"
+           class="card trabalho">
+            <div class="icone">💼</div>
+            <h2>TRABALHO</h2>
+        </a>
+
+        <a href="financeiro.html"
+           class="card financeiro">
+            <div class="icone">💰</div>
+            <h2>FINANCEIRO</h2>
+        </a>
+
+        <a href="educacional.html"
+           class="card educacional">
+            <div class="icone">🎓</div>
+            <h2>EDUCACIONAL</h2>
+        </a>
+
+        <a href="pessoal.html"
+           class="card pessoal">
+            <div class="icone">👤</div>
+            <h2>PESSOAL</h2>
+        </a>
+
+        <a href="documentos.html"
+           class="card documentos">
+            <div class="icone">📁</div>
+            <h2>DOCUMENTOS</h2>
+        </a>
+
+        <a href="serasa.html"
+           class="card serasa">
+            <div class="icone">📊</div>
+            <h2>SERASA</h2>
+        </a>
+
+        <!-- EXCLUSIVO DO ADMINISTRADOR -->
+
+        <a href="usuarios.html"
+           id="menuUsuarios"
+           class="card usuarios oculto">
+            <div class="icone">👥</div>
+            <h2>USUÁRIOS</h2>
+        </a>
+
+        <a href="configuracoes.html"
+           id="menuConfiguracoes"
+           class="card configuracoes oculto">
+            <div class="icone">⚙️</div>
+            <h2>CONFIGURAÇÕES</h2>
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    Vinicius Bordim
+</footer>
+
+<script>
+
+    // ==========================================
+    // CONFIGURAÇÃO DO SUPABASE
+    // ==========================================
+
+    const SUPABASE_URL =
+        "COLE_AQUI_A_URL_DO_PROJETO";
+
+    const SUPABASE_KEY =
+        "COLE_AQUI_A_CHAVE_PUBLICA";
+
+    let banco = null;
+    let usuarioAtual = null;
+    let modoRecuperacao = false;
+
+    const configurado =
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_KEY.startsWith("COLE_");
+
+    if (configurado && window.supabase) {
+
+        banco = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+    }
+
+    // ==========================================
+    // CONTROLE DAS TELAS
+    // ==========================================
+
+    function ocultarTelas() {
+
+        [
+            "telaLogin",
+            "telaRecuperacao",
+            "telaAlteracao",
+            "painel"
+        ].forEach(id => {
+
+            document.getElementById(id)
+                .classList.add("oculto");
+
+        });
+
+    }
+
+    function mostrarLogin() {
+
+        ocultarTelas();
+
+        document.getElementById("telaLogin")
+            .classList.remove("oculto");
+
+    }
+
+    function abrirRecuperacao() {
+
+        ocultarTelas();
+
+        document.getElementById("telaRecuperacao")
+            .classList.remove("oculto");
+
+    }
+
+    function abrirAlteracao() {
+
+        if (!usuarioAtual) return;
+
+        ocultarTelas();
+
+        document.getElementById("formAlteracao").reset();
+
+        document.getElementById("senhaAtual").required =
+            !modoRecuperacao;
+
+        document.getElementById("senhaAtual")
+            .classList.toggle("oculto", modoRecuperacao);
+
+        document.getElementById("telaAlteracao")
+            .classList.remove("oculto");
+
+    }
+
+    async function cancelarAlteracao() {
+
+        if (modoRecuperacao) {
+
+            await sair();
+
+        } else if (usuarioAtual) {
+
+            mostrarPainel(usuarioAtual);
+
+        } else {
+
+            mostrarLogin();
+
         }
 
-        atualizarRelogio();
+    }
 
-        setInterval(atualizarRelogio, 1000);
-    </script>
+    function mensagem(id, texto, sucesso = false) {
+
+        const elemento = document.getElementById(id);
+
+        elemento.textContent = texto;
+
+        elemento.className =
+            "mensagem " +
+            (sucesso ? "sucesso" : "erro");
+
+    }
+
+    // ==========================================
+    // LOGIN
+    // ==========================================
+
+    document.getElementById("formLogin")
+        .addEventListener("submit", async function(evento) {
+
+        evento.preventDefault();
+
+        if (!banco) {
+
+            mensagem(
+                "mensagemLogin",
+                "Configure a conexão com o Supabase."
+            );
+
+            return;
+
+        }
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const senha =
+            document.getElementById("senha").value;
+
+        try {
+
+            const { data, error } =
+                await banco.auth.signInWithPassword({
+                    email: email,
+                    password: senha
+                });
+
+            if (error) {
+
+                mensagem(
+                    "mensagemLogin",
+                    "E-mail ou senha inválidos, ou acesso indisponível."
+                );
+
+                return;
+
+            }
+
+            document.getElementById("senha").value = "";
+
+            mostrarPainel(data.user);
+
+        } catch {
+
+            mensagem(
+                "mensagemLogin",
+                "Não foi possível conectar ao servidor."
+            );
+
+        }
+
+    });
+
+    // ==========================================
+    // PAINEL DO USUÁRIO
+    // ==========================================
+
+    function mostrarPainel(usuario) {
+
+        usuarioAtual = usuario;
+
+        ocultarTelas();
+
+        const administrador =
+            usuario.app_metadata?.role === "admin";
+
+        document.getElementById("nomeUsuario")
+            .textContent = usuario.email;
+
+        document.getElementById("tipoUsuario")
+            .textContent = administrador
+                ? "Administrador"
+                : "Usuário";
+
+        document.getElementById("menuUsuarios")
+            .classList.toggle("oculto", !administrador);
+
+        document.getElementById("menuConfiguracoes")
+            .classList.toggle("oculto", !administrador);
+
+        document.getElementById("painel")
+            .classList.remove("oculto");
+
+    }
+
+    // ==========================================
+    // RECUPERAÇÃO DE SENHA
+    // ==========================================
+
+    document.getElementById("formRecuperacao")
+        .addEventListener("submit", async function(evento) {
+
+        evento.preventDefault();
+
+        if (!banco) {
+
+            mensagem(
+                "mensagemRecuperacao",
+                "Supabase ainda não configurado."
+            );
+
+            return;
+
+        }
+
+        const email = document
+            .getElementById("emailRecuperacao")
+            .value.trim();
+
+        const endereco = new URL(window.location.href);
+
+        endereco.hash = "";
+        endereco.search = "";
+
+        try {
+
+            const { error } =
+                await banco.auth.resetPasswordForEmail(
+                    email,
+                    {
+                        redirectTo: endereco.href
+                    }
+                );
+
+            if (error) {
+
+                mensagem(
+                    "mensagemRecuperacao",
+                    "Não foi possível solicitar a recuperação."
+                );
+
+                return;
+
+            }
+
+            mensagem(
+                "mensagemRecuperacao",
+                "Se o e-mail estiver cadastrado, você receberá um link de recuperação.",
+                true
+            );
+
+        } catch {
+
+            mensagem(
+                "mensagemRecuperacao",
+                "Erro de conexão."
+            );
+
+        }
+
+    });
+
+    // ==========================================
+    // ALTERAÇÃO DE SENHA
+    // ==========================================
+
+    document.getElementById("formAlteracao")
+        .addEventListener("submit", async function(evento) {
+
+        evento.preventDefault();
+
+        if (!banco || !usuarioAtual) return;
+
+        const senha = document
+            .getElementById("novaSenha").value;
+
+        const confirmacao = document
+            .getElementById("confirmarSenha").value;
+
+        if (senha.length < 12) {
+
+            mensagem(
+                "mensagemAlteracao",
+                "Utilize pelo menos 12 caracteres."
+            );
+
+            return;
+
+        }
+
+        if (senha !== confirmacao) {
+
+            mensagem(
+                "mensagemAlteracao",
+                "As senhas não coincidem."
+            );
+
+            return;
+
+        }
+
+        try {
+
+            if (!modoRecuperacao) {
+
+                const senhaAtual = document
+                    .getElementById("senhaAtual").value;
+
+                const { error: erroAtual } =
+                    await banco.auth.signInWithPassword({
+                        email: usuarioAtual.email,
+                        password: senhaAtual
+                    });
+
+                if (erroAtual) {
+
+                    mensagem(
+                        "mensagemAlteracao",
+                        "Senha atual incorreta."
+                    );
+
+                    return;
+
+                }
+
+            }
+
+            const { error } =
+                await banco.auth.updateUser({
+                    password: senha
+                });
+
+            if (error) {
+
+                mensagem(
+                    "mensagemAlteracao",
+                    "Não foi possível alterar a senha."
+                );
+
+                return;
+
+            }
+
+            document.getElementById("formAlteracao").reset();
+
+            modoRecuperacao = false;
+
+            await sair();
+
+            mensagem(
+                "mensagemLogin",
+                "Senha alterada. Entre com sua nova senha.",
+                true
+            );
+
+        } catch {
+
+            mensagem(
+                "mensagemAlteracao",
+                "Erro de conexão."
+            );
+
+        }
+
+    });
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    async function sair() {
+
+        if (!banco) return;
+
+        const { error } = await banco.auth.signOut();
+
+        if (error) {
+
+            alert("Não foi possível encerrar a sessão.");
+
+            return;
+
+        }
+
+        usuarioAtual = null;
+        modoRecuperacao = false;
+
+        document.getElementById("formLogin").reset();
+
+        mostrarLogin();
+
+    }
+
+    // ==========================================
+    // VERIFICAÇÃO DA SESSÃO
+    // ==========================================
+
+    async function verificarSessao() {
+
+        if (!banco) {
+
+            mensagem(
+                "mensagemLogin",
+                "Aguardando configuração do Supabase."
+            );
+
+            return;
+
+        }
+
+        const { data, error } =
+            await banco.auth.getUser();
+
+        if (error || !data.user) {
+
+            mostrarLogin();
+
+            return;
+
+        }
+
+        usuarioAtual = data.user;
+
+        if (modoRecuperacao) {
+
+            abrirAlteracao();
+
+        } else {
+
+            mostrarPainel(data.user);
+
+        }
+
+    }
+
+    if (banco) {
+
+        banco.auth.onAuthStateChange(
+            (evento, sessao) => {
+
+                if (evento === "PASSWORD_RECOVERY") {
+
+                    modoRecuperacao = true;
+
+                    usuarioAtual = sessao.user;
+
+                    abrirAlteracao();
+
+                }
+
+                if (evento === "SIGNED_OUT") {
+
+                    usuarioAtual = null;
+
+                    modoRecuperacao = false;
+
+                    mostrarLogin();
+
+                }
+
+            }
+        );
+
+    }
+
+    // ==========================================
+    // RELÓGIO
+    // ==========================================
+
+    function atualizarRelogio() {
+
+        const agora = new Date();
+
+        const data = agora.toLocaleDateString("pt-BR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+        const hora =
+            agora.toLocaleTimeString("pt-BR");
+
+        document.getElementById("relogio")
+            .textContent = data + " | " + hora;
+
+    }
+
+    atualizarRelogio();
+
+    setInterval(atualizarRelogio, 1000);
+
+    verificarSessao();
+
+</script>
 
 </body>
 </html>
+

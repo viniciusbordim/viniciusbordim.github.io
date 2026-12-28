@@ -676,7 +676,7 @@ document.getElementById("formLogin")
 
             mensagem(
                 "mensagemLogin",
-                "E-mail ou senha incorretos, ou acesso indisponível."
+                "Erro Supabase: " + error.message
             );
 
             return;
